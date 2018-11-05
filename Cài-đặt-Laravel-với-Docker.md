@@ -2,13 +2,13 @@
 
 ![](https://cdn-images-1.medium.com/max/2000/1*d22uLmzoYTq24BW3PfJfyA.png)
 
-**Laravel** là open source PHP framework rất được developer ưa chuộng và sử dụng nhiều nhất trong cộng đồng PHP framework. Các bạn có thể dễ dàng tìm kiếm lý do tại sao như vậy qua các bài viết trên internet, còn trong series về Laravel lần này, mình muốn chia sẻ với các bạn những kiến thức thực tế hơn mà mình đã gặp phải trong dự án thực tế. Bài viết đầu tiên, là một kinh nghiệm khi mới vào dự án,và mình thấy thực sự rất hữu ích, đó là cách cài đặt Laravel với Docker.
+**Laravel** là open source PHP framework rất được developer ưa chuộng và sử dụng nhiều nhất trong cộng đồng PHP framework. Các bạn có thể dễ dàng tìm kiếm lý do tại sao như vậy qua các bài viết trên internet như dễ học, nhiều chức năng, khả năng mở rộng cao,... [(example)](https://www.valuecoders.com/blog/technology-and-apps/laravel-best-php-framework-2017/), còn trong series về Laravel lần này, mình muốn chia sẻ với các bạn những kiến thức thực tế hơn mà mình đã gặp phải trong dự án thực tế. Bài viết đầu tiên, là một kinh nghiệm khi mới vào dự án,và mình thấy thực sự rất hữu ích, đó là cách cài đặt Laravel với Docker.
 
 
 ### Why Docker?
 ![](https://cdn-images-1.medium.com/max/770/1*QUJ3_WuLiQW4TEGna_S2Kg.jpeg)
 
-Có rất nhiều công cụ hỗ trợ các bạn cài đặt môi trường như XAMPP, MAMP, Valet,... Nhưng mình đã quyết định dùng Docker vì những lợi ích sau:
+Có rất nhiều công cụ hỗ trợ các bạn cài đặt môi trường như Homestead, XAMPP, MAMP, Valet,... Nhưng mình đã quyết định dùng Docker vì những lợi ích sau:
 
  - Tạo ra môi trường nhanh gọn, không phụ thuộc vào những config global trên môi trường local (ngoại trừ bản thân docker)
  - Không cần setup VM hoặc Vargant
@@ -21,7 +21,7 @@ Có rất nhiều công cụ hỗ trợ các bạn cài đặt môi trường nh
 
  - Laravel source: nếu bạn chưa có sẵn project của Laravel thì có thể clone từ github: https://github.com/laravel/laravel/archive/v5.6.12.tar.gz
 
- - Install dependence: Install tất cả các library sử dụng mà khôgn cần phải cài đặt `composer`
+ - Install dependence: Install tất cả các library sử dụng mà khôgn cần phải cài đặt composer:
  `docker run --rm -v $(pwd):/app composer/composer install`
 
  - Môi trường mục tiêu mình sẽ cài đặt:
@@ -31,7 +31,7 @@ Có rất nhiều công cụ hỗ trợ các bạn cài đặt môi trường nh
     + Xdebug 2.6
     + Laravel 5.7
 
-### 2. Thực hành: Tạo docker-compose.yml file:
+### 2. Tạo docker-compose.yml file:
  (root folder là ở folder chứa source Laravel)
  - `docker-compose.yml` là file config, nơi định nghĩa các service sẽ sử dụng ở docker. 
  - Qua `docker-compose.yml` chúng ta sẽ quy định OS, cùng với những library cơ bản. Docker file dưới đây sau khi chạy, sẽ cài đặt PHP 7.2, Apache, Xdebug, MySQL cùng 1 số libarry khác. Mình sẽ tạo file `Dockerfile` ở folder \docker\web\
@@ -55,7 +55,7 @@ services:
       - MYSQL_DATABASE: root
       - MYSQL_ROOT_PASSWORD: root
     ports:
-      - "13306:3306"
+      - "23306:3306"
 
 ```
 
@@ -93,11 +93,13 @@ RUN a2dissite 000-default.conf && a2ensite laravel.conf && a2enmod rewrite
   **Chú ý**:
    + `version`: version của docker-compose, ở đây mình chọn là 3, cũng là version mà trên document của docker recommend.
    + `php` và `mysql` là tên service. Mọi người có thể đặt tùy ý, nhưng hãy nhớ để dùng khi run command
-   + `image: mysql:5.7.22`: cài đặt mysql version 5.7 (từ image có sẵn trong hub, các bạn có thể tham khảo: https://hub.docker.com/_/mysql/)
+   + `image: mysql:5.7.22`: cài đặt mysql version 5.7 từ image có sẵn trong hub, các bạn có thể tham khảo: https://hub.docker.com/_/mysql/
    + `working_dir: /var/www/html`: Thư mục mặc định khi chạy container. Khi truy cập vào shell, sẽ được tự động điều hướng vào folder này.
-   + `volumes: - ./:/var/www/html` : Mount folder ./ (source code) vào folder `/var/www/html` của docker.
-   + `FROM php:7.2-apache`: cài đặt php 7.2 và apache (từ image có sẵn trong hub, các bạn có thể tham khảo: https://hub.docker.com/_/php/)
-   + `RUN ...` : chạy như command bình thường
+   + `ports: - "8080:80"`: Map port `8080` của local với port `80` của docker container. Vì vậy khi access web mình sẽ dùng `localhost:8080`. Tương tự như vậy với `ports:- "23306:3306"`, map port `23306` của local với `3306` của docker container.
+   + `volumes: - ./:/var/www/html` : Mount folder `./` (source code folder) vào folder `/var/www/html` của docker.
+   + `links: - mysql`: Link đến service khác, có thể access container của service đó (mysql).
+   + `FROM php:7.2-apache`: cài đặt php 7.2 và apache từ image có sẵn trong hub, các bạn có thể tham khảo: https://hub.docker.com/_/php/
+   + `RUN ...` : sau `RUN` sẽ là những command được chạy ở OS của docker, mục đích chính là cài những thêm những library bổ trợ
 
  #### 3. Start laravel
   - Run command: `docker-compose build --no-cache` và đợi một chút để docker build nhé.
@@ -106,5 +108,14 @@ RUN a2dissite 000-default.conf && a2ensite laravel.conf && a2enmod rewrite
   - `docker-compose exec php php artisan key:generate` để generate key
 
  #### 4. Kiểm tra thành quả
-  - Sau khi đã vượt qua tất cả những bước trên, đã đến lúc chúng ta tận hưởng thành quả. Các bạn truy cập `http://localhost:8080` nhé ^^
+  - Sau khi đã vượt qua tất cả những bước trên, đã đến lúc chúng ta tận hưởng thành quả. 
+  - Check DB connection: Các bạn access DB với thông tin như bên dưới. User/Pass như đã define là root/root
+![image](https://user-images.githubusercontent.com/40649408/47992201-9f78b280-e12f-11e8-9020-2bb088a17cf7.png)
+
+　→ Connection success là thành công
+
+ - Tiếp theo các bạn truy cập `http://localhost:8080` nhé ^^
+
+![image](https://user-images.githubusercontent.com/40649408/47993785-c2a56100-e133-11e8-8231-17876af862d3.png)
+
 
