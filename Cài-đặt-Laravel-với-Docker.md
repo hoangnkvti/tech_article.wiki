@@ -96,7 +96,7 @@ RUN a2dissite 000-default.conf && a2ensite laravel.conf && a2enmod rewrite
    + `image: mysql:5.7.22`: cài đặt mysql version 5.7 từ image có sẵn trong hub, các bạn có thể tham khảo: https://hub.docker.com/_/mysql/
    + `working_dir: /var/www/html`: Thư mục mặc định khi chạy container. Khi truy cập vào shell, sẽ được tự động điều hướng vào folder này.
    + `ports: - "8080:80"`: Map port `8080` của local với port `80` của docker container. Vì vậy khi access web mình sẽ dùng `localhost:8080`. Tương tự như vậy với `ports:- "23306:3306"`, map port `23306` của local với `3306` của docker container.
-   + `volumes: - ./:/var/www/html` : Mount folder `./` (source code folder) vào folder `/var/www/html` của docker.
+   + `volumes: - ./:/var/www/html` : Mount folder `./` (source code folder) vào folder `/var/www/html` của docker. Cụ thể hơn: ![image](https://cdn-images-1.medium.com/max/1600/1*YkSyi6BL3TQSqTrX_AZKKg.png)
    + `links: - mysql`: Link đến service khác, có thể access container của service đó (mysql).
    + `FROM php:7.2-apache`: cài đặt php 7.2 và apache từ image có sẵn trong hub, các bạn có thể tham khảo: https://hub.docker.com/_/php/
    + `RUN ...` : sau `RUN` sẽ là những command được chạy ở OS của docker, mục đích chính là cài những thêm những library bổ trợ
@@ -118,4 +118,13 @@ RUN a2dissite 000-default.conf && a2ensite laravel.conf && a2enmod rewrite
 
 ![image](https://user-images.githubusercontent.com/40649408/47993785-c2a56100-e133-11e8-8231-17876af862d3.png)
 
+ #### Một số chú ý sau khi cài đặt:
 
+ - Cách chạy artisan command trong docker: 
+    - Để có thể chạy các command artisan quen thuộc, ví dụ như migrate chúng ta sẽ **không** dùng `php artisan migrate` như bình thường, mà thay vào đó chúng ta dùng: <br> `docker-compose exec php php artisan migrate` <br> Cụ thể hơn: ![image](https://cdn-images-1.medium.com/max/1600/1*XtLoc1ZwMLm1XRVY1ifQuA.png)
+
+    - Run phpunit test : `docker-compose exec php ./vendor/bin/phpunit`
+ - Chạy các câu lệnh đã có sẵn của docker-compose, giúp bạn kiểm tra trạng thái của docker. Một số câu lệnh cơ bản:
+    - Run chạy ngầm: `docker-compose up -d`
+    - Stop docker: `docker-compose down`
+    - Tham khảo thêm tại https://docs.docker.com/compose/reference/
